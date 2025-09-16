@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天猫购物商场</title>
+    <style>
+        * {margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif}
+        .clearfix::after {content:'';display:block;clear:both}
+        .dropdown {position:relative}
+        .dropdown-menu {position:absolute;top:100%;left:0;background-color:#fff;box-shadow:0 2px 10px rgba(0,0,0,0.1);border:1px solid #e5e5e5;border-top:none;display:none;z-index:100;min-width:120px}
+        .dropdown:hover .dropdown-menu {display:block}
+        .dropdown-menu a {display:block;padding:0 15px;height:30px;line-height:30px;color:#333;text-decoration:none}
+        .dropdown-menu a:hover {background-color:#f5f5f5;color:#ff4400}
+        .category-dropdown {position:relative}
+        .category-menu {position:absolute;top:0;left:190px;width:200px;background-color:#fff;box-shadow:0 0 10px rgba(0,0,0,0.1);border:1px solid #e5e5e5;display:none;z-index:100;height:470px;overflow-y:auto}
+        .category-item:hover .category-menu {display:block}
+        .category-menu-item {padding:10px 15px;border-bottom:1px solid #f5f5f5}
+        .category-menu-item:last-child {border-bottom:none}
+        .category-menu-title {font-weight:bold;margin-bottom:5px}
+        .category-menu-links {display:flex;flex-wrap:wrap}
+        .category-menu-links a {font-size:12px;color:#6c6c6c;text-decoration:none;margin-right:10px;margin-bottom:5px}
+        .category-menu-links a:hover {color:#ff4400}
+        .toast {position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background-color:rgba(0,0,0,0.7);color:#fff;padding:10px 20px;border-radius:5px;z-index:9999}
+        body {background-color:#f5f5f5;color:#333}
+        .container {width:1200px;margin:0 auto}
+        
+        .top-nav {height:30px;background-color:#f2f2f2;border-bottom:1px solid #e5e5e5;line-height:30px;font-size:12px}
+        .top-nav .container {display:flex;justify-content:space-between}
+        .top-nav a {color:#6c6c6c;text-decoration:none;margin:0 10px}
+        .top-nav a:hover {color:#ff4400}
+        .top-nav .user-info {display:flex}
+        .top-nav .user-info .welcome {margin-right:10px}
+        
+        .search-area {padding:20px 0;background-color:#fff}
+        .search-area .container {display:flex;align-items:center}
+        .logo {width:190px;height:70px;background-image:url('https://img.alicdn.com/tfs/TB1_uT8a5ERMeJjSspiXXbZLFXa-143-59.png');background-size:contain;background-repeat:no-repeat;margin-right:100px}
+        .search-box {flex:1}
+        .search-input {display:flex}
+        .search-input input {width:500px;height:36px;border:2px solid #ff4400;padding:0 10px;font-size:14px;outline:none}
+        .search-input button {width:80px;height:36px;background-color:#ff4400;color:#fff;border:none;font-size:16px;cursor:pointer}
+        .hot-words {margin-top:5px;font-size:12px}
+        .hot-words a {color:#6c6c6c;text-decoration:none;margin-right:10px}
+        .hot-words a:hover {color:#ff4400}
+        .cart-icon {width:132px;height:36px;background-color:#f9f9f9;border:1px solid #e5e5e5;display:flex;align-items:center;justify-content:center;margin-left:50px;position:relative;cursor:pointer}
+        .cart-icon i {color:#ff4400;margin-right:5px}
+        .cart-count {position:absolute;top:-5px;left:30px;background-color:#ff4400;color:#fff;width:18px;height:18px;border-radius:50%;text-align:center;line-height:18px;font-size:12px}
+        
+        .main-nav {height:40px;background-color:#ff4400;color:#fff;font-size:16px;line-height:40px}
+        .main-nav .container {display:flex}
+        .category {width:190px;background-color:#e64300;text-align:center;font-weight:bold;cursor:pointer}
+        .nav-menu {flex:1;display:flex}
+        .nav-menu a {color:#fff;text-decoration:none;padding:0 20px;font-weight:bold}
+        .nav-menu a:hover {background-color:#e64300}
+        
+        .banner {margin-top:10px;position:relative}
+        .carousel {width:100%;height:470px;overflow:hidden;position:relative}
+        .carousel-inner {display:flex;transition:transform 0.5s ease}
+        .carousel-item {min-width:100%;height:470px}
+        .carousel-item img {width:100%;height:100%;object-fit:cover}
+        .carousel-indicators {position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;list-style:none}
+        .carousel-indicator {width:12px;height:12px;border-radius:50%;background-color:rgba(255,255,255,0.5);margin:0 5px;cursor:pointer}
+        .carousel-indicator.active {background-color:#fff}
+        .carousel-control {position:absolute;top:50%;transform:translateY(-50%);width:40px;height:70px;background-color:rgba(0,0,0,0.3);color:#fff;text-align:center;line-height:70px;font-size:24px;cursor:pointer;opacity:0;transition:opacity 0.3s ease}
+        .carousel:hover .carousel-control {opacity:1}
+        .carousel-control-prev {left:0}
+        .carousel-control-next {right:0}
+        
+        .category-sidebar {position:absolute;top:0;left:0;width:190px;height:470px;background-color:rgba(0,0,0,0.5);z-index:10}
+        .category-list {padding:10px 0}
+        .category-item {padding:0 20px;height:30px;line-height:30px;color:#fff;cursor:pointer;transition:background-color 0.3s ease}
+        .category-item:hover {background-color:#ff4400}
+        .category-item span {float:right;font-size:14px}
+        
+        .product-area {margin-top:20px}
+        .section-title {height:35px;line-height:35px;border-bottom:2px solid #ff4400;margin-bottom:10px}
+        .section-title h2 {font-size:18px;color:#ff4400;float:left}
+        .section-more {float:right;font-size:14px;color:#6c6c6c}
+        .section-more a {color:#6c6c6c;text-decoration:none;margin-left:10px}
+        .section-more a:hover {color:#ff4400}
+        
+        .product-list {display:flex;flex-wrap:wrap;gap:15px}
+        .product-card {width:230px;height:320px;background-color:#fff;padding:15px;border:1px solid #e5e5e5;transition:all 0.3s ease;cursor:pointer}
+        .product-card:hover {border-color:#ff4400;transform:translateY(-5px);box-shadow:0 5px 15px rgba(0,0,0,0.1)}
+        .product-image {width:200px;height:200px;margin-bottom:10px;overflow:hidden}
+        .product-image img {width:100%;height:100%;object-fit:cover;transition:all 0.3s ease}
+        .product-card:hover .product-image img {transform:scale(1.05);filter:brightness(1.1)}
+        .product-title {font-size:14px;color:#333;margin-bottom:5px;height:40px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+        .product-price {font-size:16px;color:#ff4400;font-weight:bold;margin-bottom:5px}
+        .product-sales {font-size:12px;color:#6c6c6c;display:flex;justify-content:space-between}
+        .product-sales span {display:flex;align-items:center}
+        .product-sales i {color:#ff4400;margin-right:3px}
+        
+        .collapse-section {margin-top:30px}
+        .collapse-header {height:40px;background-color:#f5f5f5;border:1px solid #e5e5e5;display:flex;justify-content:space-between;align-items:center;padding:0 15px;cursor:pointer}
+        .collapse-header h3 {font-size:16px;color:#333}
+        .collapse-icon {width:20px;height:20px;position:relative;transition:transform 0.3s ease}
+        .collapse-icon::before,.collapse-icon::after {content:'';position:absolute;background-color:#6c6c6c;transition:transform 0.3s ease}
+        .collapse-icon::before {width:100%;height:2px;top:50%;left:0;transform:translateY(-50%)}
+        .collapse-icon::after {width:2px;height:100%;top:0;left:50%;transform:translateX(-50%)}
+        .collapse-header.active .collapse-icon::after {transform:translateX(-50%) rotate(90deg)}
+        .collapse-content {height:0;overflow:hidden;transition:height 0.3s ease;border:1px solid #e5e5e5;border-top:none}
+        .collapse-content.show {height:auto;padding:15px}
+        
+        .cart-modal {position:fixed;top:0;right:-400px;width:400px;height:100%;background-color:#fff;box-shadow:-5px 0 15px rgba(0,0,0,0.1);z-index:1000;transition:right 0.3s ease}
+        .cart-modal.active {right:0}
+        .cart-header {height:50px;border-bottom:1px solid #e5e5e5;display:flex;justify-content:space-between;align-items:center;padding:0 15px}
+        .cart-header h3 {font-size:16px;color:#333}
+        .close-cart {width:20px;height:20px;position:relative;cursor:pointer}
+        .close-cart::before,.close-cart::after {content:'';position:absolute;width:100%;height:2px;background-color:#6c6c6c;top:50%;left:0}
+        .close-cart::before {transform:translateY(-50%) rotate(45deg)}
+        .close-cart::after {transform:translateY(-50%) rotate(-45deg)}
+        .cart-body {height:calc(100% - 120px);overflow-y:auto;padding:15px}
+        .cart-empty {height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#999}
+        .cart-empty i {font-size:60px;margin-bottom:10px}
+        .cart-list {display:none}
+        .cart-item {display:flex;padding:10px 0;border-bottom:1px solid #e5e5e5}
+        .cart-item-image {width:80px;height:80px;margin-right:10px}
+        .cart-item-image img {width:100%;height:100%;object-fit:cover}
+        .cart-item-info {flex:1}
+        .cart-item-title {font-size:14px;color:#333;margin-bottom:5px;height:36px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+        .cart-item-price {font-size:14px;color:#ff4400;margin-bottom:5px}
+        .cart-item-quantity {display:flex;align-items:center}
+        .quantity-btn {width:20px;height:20px;border:1px solid #e5e5e5;background-color:#f5f5f5;display:flex;align-items:center;justify-content:center;cursor:pointer}
+        .quantity-input {width:40px;height:20px;border:1px solid #e5e5e5;text-align:center;margin:0 5px}
+        .cart-item-remove {color:#6c6c6c;cursor:pointer;margin-left:10px}
+        .cart-item-remove:hover {color:#ff4400}
+        .cart-footer {height:70px;border-top:1px solid #e5e5e5;padding:15px;display:flex;justify-content:space-between;align-items:center}
+        .cart-total {font-size:16px}
+        .cart-total span {color:#ff4400;font-weight:bold}
+        .checkout-btn {width:120px;height:40px;background-color:#ff4400;color:#fff;border:none;font-size:16px;cursor:pointer}
+        
+        .favorite-btn {position:absolute;top:10px;right:10px;width:30px;height:30px;background-color:rgba(255,255,255,0.8);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:all 0.3s ease}
+        .product-card:hover .favorite-btn {opacity:1}
+        .favorite-btn i {color:#ccc;font-size:16px;transition:color 0.3s ease}
+        .favorite-btn.active i {color:#ff4400}
+        
+        .checkout-page {display:none;margin-top:20px;padding:20px;background-color:#fff;border:1px solid #e5e5e5}
+        .checkout-header {height:50px;border-bottom:1px solid #e5e5e5;display:flex;align-items:center;margin-bottom:20px}
+        .checkout-header h2 {font-size:20px;color:#333}
+        .checkout-steps {display:flex;justify-content:space-between;margin-bottom:30px}
+        .checkout-step {flex:1;text-align:center;position:relative}
+        .checkout-step::after {content:'';position:absolute;top:15px;left:50%;width:100%;height:2px;background-color:#e5e5e5;z-index:1}
+        .checkout-step:last-child::after {display:none}
+        .step-icon {width:30px;height:30px;background-color:#e5e5e5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;position:relative;z-index:2}
+        .checkout-step.active .step-icon {background-color:#ff4400;color:#fff}
+        .step-title {font-size:14px;color:#6c6c6c}
+        .checkout-step.active .step-title {color:#ff4400;font-weight:bold}
+        
+        .address-section {margin-bottom:30px}
+        .section-header {height:40px;line-height:40px;font-size:16px;color:#333;margin-bottom:15px}
+        .address-list {display:flex;flex-wrap:wrap;gap:15px;margin-bottom:15px}
+        .address-card {width:280px;height:120px;border:1px solid #e5e5e5;padding:15px;position:relative;cursor:pointer}
+        .address-card.selected {border-color:#ff4400;background-color:rgba(255,68,0,0.05)}
+        .address-card.default::before {content:'默认';position:absolute;top:0;left:0;background-color:#ff4400;color:#fff;font-size:12px;padding:0 5px}
+        .address-name {font-size:14px;color:#333;margin-bottom:5px}
+        .address-info {font-size:12px;color:#6c6c6c;margin-bottom:5px}
+        .address-phone {font-size:12px;color:#6c6c6c}
+        .address-actions {position:absolute;bottom:10px;right:10px;font-size:12px}
+        .address-actions span {color:#6c6c6c;margin-left:10px;cursor:pointer}
+        .address-actions span:hover {color:#ff4400}
+        .add-address {width:280px;height:120px;border:1px dashed #e5e5e5;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#999}
+        .add-address i {font-size:24px;margin-bottom:5px}
+        
+        .order-products {margin-bottom:30px}
+        .product-table {width:100%;border-collapse:collapse}
+        .product-table th {height:40px;background-color:#f5f5f5;border:1px solid #e5e5e5;text-align:left;padding:0 10px;font-size:14px;color:#333}
+        .product-table td {border:1px solid #e5e5e5;padding:10px}
+        .product-table .product-info {display:flex;align-items:center}
+        .product-table .product-info img {width:80px;height:80px;object-fit:cover;margin-right:10px}
+        .product-table .product-name {font-size:14px;color:#333}
+        .product-table .product-price {font-size:14px;color:#ff4400}
+        .product-table .product-quantity {font-size:14px;color:#333}
+        .product-table .product-total {font-size:14px;color:#ff4400;font-weight:bold}
+        
+        .payment-section {margin-bottom:30px}
+        .payment-methods {display:flex;flex-wrap:wrap;gap:15px}
+        .payment-method {width:150px;height:50px;border:1px solid #e5e5e5;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+        .payment-method.selected {border-color:#ff4400}
+        .payment-method.selected::after {content:'✓';position:absolute;bottom:0;right:0;background-color:#ff4400;color:#fff;width:16px;height:16px;font-size:12px;display:flex;align-items:center;justify-content:center}
+        .payment-method img {height:30px;object-fit:contain}
+        
+        .remark-section {margin-bottom:30px}
+        .remark-input {width:100%;height:80px;border:1px solid #e5e5e5;padding:10px;resize:none;font-size:14px;color:#333}
+        
+        .order-submit {display:flex;justify-content:flex-end;align-items:center;padding:20px;background-color:#f5f5f5;border:1px solid #e5e5e5}
+        .order-summary {margin-right:30px}
+        .summary-item {display:flex;justify-content:space-between;margin-bottom:5px;font-size:14px}
+        .summary-total {font-size:18px;color:#ff4400;font-weight:bold;margin-top:10px}
+        .submit-btn {width:150px;height:45px;background-color:#ff4400;color:#fff;border:none;font-size:18px;cursor:pointer}
+        
+        .order-success {display:none;margin-top:20px;padding:50px;background-color:#fff;border:1px solid #e5e5e5;text-align:center}
+        .success-icon {width:80px;height:80px;background-color:#ff4400;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;color:#fff;font-size:40px}
+        .success-title {font-size:24px;color:#333;margin-bottom:10px}
+        .success-message {font-size:16px;color:#6c6c6c;margin-bottom:30px}
+        .success-actions {display:flex;justify-content:center;gap:20px}
+        .success-btn {width:120px;height:40px;border:1px solid #ff4400;background-color:#fff;color:#ff4400;font-size:16px;cursor:pointer}
+        .success-btn.primary {background-color:#ff4400;color:#fff}
+        
+        .order-list-page {display:none;margin-top:20px;padding:20px;background-color:#fff;border:1px solid #e5e5e5}
+        .order-filters {display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid #e5e5e5}
+        .filter-tabs {display:flex}
+        .filter-tab {padding:0 20px;height:30px;line-height:30px;font-size:14px;color:#333;cursor:pointer;margin-right:10px}
+        .filter-tab.active {color:#ff4400;border-bottom:2px solid #ff4400}
+        .filter-search {display:flex;align-items:center}
+        .filter-search input {width:200px;height:30px;border:1px solid #e5e5e5;padding:0 10px;font-size:14px}
+        .filter-search button {width:60px;height:30px;background-color:#f5f5f5;border:1px solid #e5e5e5;font-size:14px;cursor:pointer}
+        .order-list {margin-top:20px}
+        .order-item {border:1px solid #e5e5e5;margin-bottom:20px}
+        .order-header {height:40px;background-color:#f5f5f5;display:flex;justify-content:space-between;align-items:center;padding:0 15px;font-size:14px}
+        .order-id {color:#6c6c6c}
+        .order-date {color:#6c6c6c}
+        .order-status {color:#ff4400}
+        .order-body {padding:15px}
+        .order-product {display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #e5e5e5}
+        .order-product:last-child {border-bottom:none}
+        .order-product-image {width:80px;height:80px;margin-right:15px}
+        .order-product-image img {width:100%;height:100%;object-fit:cover}
+        .order-product-info {flex:1}
+        .order-product-name {font-size:14px;color:#333;margin-bottom:5px}
+        .order-product-price {font-size:14px;color:#ff4400}
+        .order-product-quantity {font-size:14px;color:#6c6c6c}
+        .order-footer {height:50px;display:flex;justify-content:flex-end;align-items:center;padding:0 15px;border-top:1px solid #e5e5e5}
+        .order-total {font-size:16px;color:#ff4400;font-weight:bold;margin-right:30px}
+        .order-actions {display:flex;gap:10px}
+        .order-action {padding:5px 15px;border:1px solid #e5e5e5;background-color:#fff;color:#333;font-size:14px;cursor:pointer}
+        .order-action.pay {background-color:#ff4400;color:#fff;border-color:#ff4400}
+        
+        .back-to-top {position:fixed;bottom:50px;right:50px;width:40px;height:40px;background-color:#fff;border:1px solid #e5e5e5;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity 0.3s ease}
+        .back-to-top.show {opacity:1}
+        .back-to-top i {color:#6c6c6c;font-size:20px}
+        
+        .overlay {position:fixed;top:0;left:0;width:100%;height:100%;background-color:rgba(0,0,0,0.5);z-index:999;display:none}
+        .overlay.active {display:block}
+        
+        .address-modal {position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:500px;background-color:#fff;border-radius:5px;box-shadow:0 5px 15px rgba(0,0,0,0.3);z-index:1000;display:none}
+        .address-modal.active {display:block}
+        .modal-header {height:50px;border-bottom:1px solid #e5e5e5;display:flex;justify-content:space-between;align-items:center;padding:0 15px}
+        .modal-header h3 {font-size:16px;color:#333}
+        .modal-body {padding:15px}
+        .form-group {margin-bottom:15px}
+        .form-group label {display:block;margin-bottom:5px;font-size:14px;color:#333}
+        .form-group input,.form-group select {width:100%;height:36px;border:1px solid #e5e5e5;padding:0 10px;font-size:14px}
+        .form-group textarea {width:100%;height:80px;border:1px solid #e5e5e5;padding:10px;resize:none;font-size:14px}
+        .form-row {display:flex;gap:15px}
+        .form-row .form-group {flex:1}
+        .form-checkbox {display:flex;align-items:center}
+        .form-checkbox input {width:16px;height:16px;margin-right:5px}
+        .modal-footer {height:60px;border-top:1px solid #e5e5e5;display:flex;justify-content:flex-end;align-items:center;padding:0 15px}
+        .modal-btn {padding:8px 20px;margin-left:10px;font-size:14px;cursor:pointer}
+        .modal-btn.cancel {border:1px solid #e5e5e5;background-color:#fff;color:#333}
+        .modal-btn.confirm {border:1px solid #ff4400;background-color:#ff4400;color:#fff}
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="top-nav">
+        <div class="container">
+            <div class="user-info">
+                <span class="welcome">您好，欢迎来到天猫！</span>
+                <a href="#">请登录</a>
+                <a href="#">免费注册</a>
+            </div>
+            <div class="quick-links">
+                <div class="dropdown">
+                    <a href="#">我的淘宝</a>
+                    <div class="dropdown-menu">
+                        <a href="#">已买到的宝贝</a>
+                        <a href="#">我的足迹</a>
+                        <a href="#">我的收藏</a>
+                        <a href="#">我的优惠</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">购物车</a>
+                    <div class="dropdown-menu">
+                        <a href="#" id="view-cart">查看购物车</a>
+                        <a href="#">结算</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">收藏夹</a>
+                    <div class="dropdown-menu">
+                        <a href="#">商品收藏</a>
+                        <a href="#">店铺收藏</a>
+                        <a href="#">收藏夹设置</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">我的订单</a>
+                    <div class="dropdown-menu">
+                        <a href="#" id="view-all-orders">全部订单</a>
+                        <a href="#" id="view-pending-orders">待付款</a>
+                        <a href="#" id="view-shipped-orders">待收货</a>
+                        <a href="#" id="view-completed-orders">已完成</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">客服服务</a>
+                    <div class="dropdown-menu">
+                        <a href="#">联系客服</a>
+                        <a href="#">售后服务</a>
+                        <a href="#">投诉建议</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 搜索区域 -->
+    <div class="search-area">
+        <div class="container">
+            <div class="logo"></div>
+            <div class="search-box">
+                <div class="search-input">
+                    <input type="text" placeholder="夏季新品">
+                    <button>搜索</button>
+                </div>
+                <div class="hot-words">
+                    <a href="#">夏季新品</a>
+                    <a href="#">女装</a>
+                    <a href="#">手机</a>
+                    <a href="#">家电</a>
+                    <a href="#">美妆</a>
+                    <a href="#">母婴</a>
+                </div>
+            </div>
+            <div class="cart-icon" id="cart-icon">
+                <i>🛒</i>
+                <span>购物车</span>
+                <span class="cart-count" id="cart-count">0</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主导航菜单 -->
+    <div class="main-nav">
+        <div class="container">
+            <div class="category-dropdown">
+                <div class="category">全部分类</div>
+            </div>
+            <div class="nav-menu">
+                <div class="dropdown">
+                    <a href="#">天猫超市</a>
+                    <div class="dropdown-menu">
+                        <a href="#">食品饮料</a>
+                        <a href="#">美妆个护</a>
+                        <a href="#">母婴用品</a>
+                        <a href="#">家居清洁</a>
+                        <a href="#">进口商品</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">生鲜</a>
+                    <div class="dropdown-menu">
+                        <a href="#">水果蔬菜</a>
+                        <a href="#">肉禽蛋品</a>
+                        <a href="#">海鲜水产</a>
+                        <a href="#">熟食腊味</a>
+                        <a href="#">冷冻食品</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">数码家电</a>
+                    <div class="dropdown-menu">
+                        <a href="#">手机</a>
+                        <a href="#">电脑</a>
+                        <a href="#">相机</a>
+                        <a href="#">家电</a>
+                        <a href="#">智能设备</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">女装</a>
+                    <div class="dropdown-menu">
+                        <a href="#">连衣裙</a>
+                        <a href="#">T恤</a>
+                        <a href="#">外套</a>
+                        <a href="#">裤子</a>
+                        <a href="#">内衣</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">男装</a>
+                    <div class="dropdown-menu">
+                        <a href="#">T恤</a>
+                        <a href="#">衬衫</a>
+                        <a href="#">外套</a>
+                        <a href="#">裤子</a>
+                        <a href="#">内衣</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">母婴</a>
+                    <div class="dropdown-menu">
+                        <a href="#">奶粉</a>
+                        <a href="#">尿裤</a>
+                        <a href="#">童装</a>
+                        <a href="#">玩具</a>
+                        <a href="#">孕妇装</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">美妆</a>
+                    <div class="dropdown-menu">
+                        <a href="#">面部护理</a>
+                        <a href="#">彩妆</a>
+                        <a href="#">香水</a>
+                        <a href="#">洗发护发</a>
+                        <a href="#">身体护理</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">运动户外</a>
+                    <div class="dropdown-menu">
+                        <a href="#">运动鞋</a>
+                        <a href="#">运动服</a>
+                        <a href="#">户外装备</a>
+                        <a href="#">健身器材</a>
+                        <a href="#">游泳用品</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">家居</a>
+                    <div class="dropdown-menu">
+                        <a href="#">床上用品</a>
+                        <a href="#">家具</a>
+                        <a href="#">灯具</a>
+                        <a href="#">装饰品</a>
+                        <a href="#">收纳用品</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 轮播图区域 -->
+    <div class="banner">
+        <div class="carousel" id="carousel">
+            <div class="carousel-inner" id="carousel-inner">
+                <div class="carousel-item">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/b2cb14bcfda1df34a36abf62e2c15ea5~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096738&x-signature=JKLaEQz4FV%2FFz0jvHjGlGU6p5P4%3D" alt="轮播图1">
+                </div>
+                <div class="carousel-item">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/8c5f990ed620520b5b388ff6aefb8f15~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096737&x-signature=cwDy98iCyil988eZYCYQ6k2TfIw%3D" alt="轮播图2">
+                </div>
+                <div class="carousel-item">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/fc536eb5f6b353a665cda97533d40bf3~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096737&x-signature=jNPbGZL%2FIOCfCO8f3ZeDXAQgaYg%3D" alt="轮播图3">
+                </div>
+                <div class="carousel-item">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/97413d8a059c0fc62e4779595e86a251~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096737&x-signature=t0mL%2BfHrqQxKU5vEVOCUSCmMqiQ%3D" alt="轮播图4">
+                </div>
+            </div>
+            <ul class="carousel-indicators" id="carousel-indicators">
+                <li class="carousel-indicator active" data-index="0"></li>
+                <li class="carousel-indicator" data-index="1"></li>
+                <li class="carousel-indicator" data-index="2"></li>
+                <li class="carousel-indicator" data-index="3"></li>
+            </ul>
+            <div class="carousel-control carousel-control-prev" id="prev-btn">
+                <i>❮</i>
+            </div>
+            <div class="carousel-control carousel-control-next" id="next-btn">
+                <i>❯</i>
+            </div>
+        </div>
+        
+        <!-- 分类侧边栏 -->
+        <div class="category-sidebar">
+            <div class="category-list">
+                <div class="category-item category-dropdown">
+                    <span>女装 / 内衣 / 运动服</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">女装</div>
+                            <div class="category-menu-links">
+                                <a href="#">连衣裙</a>
+                                <a href="#">T恤</a>
+                                <a href="#">衬衫</a>
+                                <a href="#">外套</a>
+                                <a href="#">裤子</a>
+                                <a href="#">针织衫</a>
+                                <a href="#">毛衣</a>
+                                <a href="#">风衣</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">内衣</div>
+                            <div class="category-menu-links">
+                                <a href="#">文胸</a>
+                                <a href="#">内裤</a>
+                                <a href="#">睡衣</a>
+                                <a href="#">家居服</a>
+                                <a href="#">袜子</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">运动服</div>
+                            <div class="category-menu-links">
+                                <a href="#">运动套装</a>
+                                <a href="#">运动T恤</a>
+                                <a href="#">运动裤</a>
+                                <a href="#">瑜伽服</a>
+                                <a href="#">跑步服</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>男装 / 运动户外</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">男装</div>
+                            <div class="category-menu-links">
+                                <a href="#">T恤</a>
+                                <a href="#">衬衫</a>
+                                <a href="#">外套</a>
+                                <a href="#">裤子</a>
+                                <a href="#">卫衣</a>
+                                <a href="#">毛衣</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">运动户外</div>
+                            <div class="category-menu-links">
+                                <a href="#">运动服</a>
+                                <a href="#">运动鞋</a>
+                                <a href="#">户外装备</a>
+                                <a href="#">健身器材</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>女鞋 / 箱包 / 配件</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">女鞋</div>
+                            <div class="category-menu-links">
+                                <a href="#">高跟鞋</a>
+                                <a href="#">平底鞋</a>
+                                <a href="#">运动鞋</a>
+                                <a href="#">靴子</a>
+                                <a href="#">凉鞋</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">箱包</div>
+                            <div class="category-menu-links">
+                                <a href="#">手提包</a>
+                                <a href="#">背包</a>
+                                <a href="#">钱包</a>
+                                <a href="#">行李箱</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">配件</div>
+                            <div class="category-menu-links">
+                                <a href="#">围巾</a>
+                                <a href="#">帽子</a>
+                                <a href="#">手套</a>
+                                <a href="#">腰带</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>数码 / 手机 / 电脑</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">手机</div>
+                            <div class="category-menu-links">
+                                <a href="#">智能手机</a>
+                                <a href="#">手机配件</a>
+                                <a href="#">二手手机</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">电脑</div>
+                            <div class="category-menu-links">
+                                <a href="#">笔记本</a>
+                                <a href="#">台式机</a>
+                                <a href="#">平板电脑</a>
+                                <a href="#">电脑配件</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">数码</div>
+                            <div class="category-menu-links">
+                                <a href="#">相机</a>
+                                <a href="#">耳机</a>
+                                <a href="#">智能手表</a>
+                                <a href="#">移动电源</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>家电 / 汽车 / 办公</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">大家电</div>
+                            <div class="category-menu-links">
+                                <a href="#">冰箱</a>
+                                <a href="#">洗衣机</a>
+                                <a href="#">空调</a>
+                                <a href="#">电视</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">小家电</div>
+                            <div class="category-menu-links">
+                                <a href="#">电饭煲</a>
+                                <a href="#">微波炉</a>
+                                <a href="#">电磁炉</a>
+                                <a href="#">吸尘器</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">汽车用品</div>
+                            <div class="category-menu-links">
+                                <a href="#">汽车装饰</a>
+                                <a href="#">汽车电子</a>
+                                <a href="#">保养用品</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>美妆 / 个护 / 清洁</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">面部护理</div>
+                            <div class="category-menu-links">
+                                <a href="#">洁面</a>
+                                <a href="#">爽肤水</a>
+                                <a href="#">乳液</a>
+                                <a href="#">面霜</a>
+                                <a href="#">精华</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">彩妆</div>
+                            <div class="category-menu-links">
+                                <a href="#">粉底</a>
+                                <a href="#">口红</a>
+                                <a href="#">眼影</a>
+                                <a href="#">腮红</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">个护清洁</div>
+                            <div class="category-menu-links">
+                                <a href="#">洗发水</a>
+                                <a href="#">沐浴露</a>
+                                <a href="#">牙膏</a>
+                                <a href="#">洗衣液</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>母婴 / 童装 / 玩具</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">奶粉</div>
+                            <div class="category-menu-links">
+                                <a href="#">婴儿奶粉</a>
+                                <a href="#">儿童奶粉</a>
+                                <a href="#">孕产妇奶粉</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">尿裤</div>
+                            <div class="category-menu-links">
+                                <a href="#">纸尿裤</a>
+                                <a href="#">拉拉裤</a>
+                                <a href="#">纸尿片</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">童装玩具</div>
+                            <div class="category-menu-links">
+                                <a href="#">童装</a>
+                                <a href="#">玩具</a>
+                                <a href="#">童鞋</a>
+                                <a href="#">孕妇装</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>家居 / 家装 / 厨具</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">床上用品</div>
+                            <div class="category-menu-links">
+                                <a href="#">四件套</a>
+                                <a href="#">被子</a>
+                                <a href="#">枕头</a>
+                                <a href="#">床垫</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">家具</div>
+                            <div class="category-menu-links">
+                                <a href="#">沙发</a>
+                                <a href="#">床</a>
+                                <a href="#">桌椅</a>
+                                <a href="#">衣柜</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">厨具</div>
+                            <div class="category-menu-links">
+                                <a href="#">锅具</a>
+                                <a href="#">餐具</a>
+                                <a href="#">刀具</a>
+                                <a href="#">厨房小家电</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>食品 / 生鲜 / 零食</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">零食</div>
+                            <div class="category-menu-links">
+                                <a href="#">饼干</a>
+                                <a href="#">巧克力</a>
+                                <a href="#">糖果</a>
+                                <a href="#">坚果</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">生鲜</div>
+                            <div class="category-menu-links">
+                                <a href="#">水果</a>
+                                <a href="#">蔬菜</a>
+                                <a href="#">肉禽蛋</a>
+                                <a href="#">海鲜</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">食品</div>
+                            <div class="category-menu-links">
+                                <a href="#">粮油</a>
+                                <a href="#">饮料</a>
+                                <a href="#">牛奶</a>
+                                <a href="#">零食</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>图书 / 文具 / 乐器</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">图书</div>
+                            <div class="category-menu-links">
+                                <a href="#">小说</a>
+                                <a href="#">教材</a>
+                                <a href="#">童书</a>
+                                <a href="#">经管</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">文具</div>
+                            <div class="category-menu-links">
+                                <a href="#">笔</a>
+                                <a href="#">本子</a>
+                                <a href="#">文件夹</a>
+                                <a href="#">画材</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">乐器</div>
+                            <div class="category-menu-links">
+                                <a href="#">吉他</a>
+                                <a href="#">钢琴</a>
+                                <a href="#">小提琴</a>
+                                <a href="#">乐器配件</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>珠宝 / 手表 / 眼镜</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">珠宝</div>
+                            <div class="category-menu-links">
+                                <a href="#">项链</a>
+                                <a href="#">手链</a>
+                                <a href="#">耳环</a>
+                                <a href="#">戒指</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">手表</div>
+                            <div class="category-menu-links">
+                                <a href="#">机械表</a>
+                                <a href="#">石英表</a>
+                                <a href="#">智能手表</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">眼镜</div>
+                            <div class="category-menu-links">
+                                <a href="#">近视镜</a>
+                                <a href="#">太阳镜</a>
+                                <a href="#">隐形眼镜</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>运动 / 户外 / 健身</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">运动鞋服</div>
+                            <div class="category-menu-links">
+                                <a href="#">运动鞋</a>
+                                <a href="#">运动服</a>
+                                <a href="#">运动配件</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">户外装备</div>
+                            <div class="category-menu-links">
+                                <a href="#">帐篷</a>
+                                <a href="#">背包</a>
+                                <a href="#">登山鞋</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">健身器材</div>
+                            <div class="category-menu-links">
+                                <a href="#">跑步机</a>
+                                <a href="#">哑铃</a>
+                                <a href="#">瑜伽垫</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>宠物 / 农资 / 绿植</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">宠物用品</div>
+                            <div class="category-menu-links">
+                                <a href="#">狗粮</a>
+                                <a href="#">猫粮</a>
+                                <a href="#">宠物玩具</a>
+                                <a href="#">宠物用品</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">农资</div>
+                            <div class="category-menu-links">
+                                <a href="#">种子</a>
+                                <a href="#">肥料</a>
+                                <a href="#">农药</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">绿植</div>
+                            <div class="category-menu-links">
+                                <a href="#">花卉</a>
+                                <a href="#">盆栽</a>
+                                <a href="#">多肉</a>
+                                <a href="#">园艺工具</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>医药 / 保健 / 成人</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">医药</div>
+                            <div class="category-menu-links">
+                                <a href="#">感冒药</a>
+                                <a href="#">肠胃药</a>
+                                <a href="#">外用药</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">保健</div>
+                            <div class="category-menu-links">
+                                <a href="#">维生素</a>
+                                <a href="#">蛋白粉</a>
+                                <a href="#">鱼油</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">成人用品</div>
+                            <div class="category-menu-links">
+                                <a href="#">情趣用品</a>
+                                <a href="#">避孕用品</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-item category-dropdown">
+                    <span>机票 / 酒店 / 旅游</span>
+                    <span>❯</span>
+                    <div class="category-menu">
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">机票</div>
+                            <div class="category-menu-links">
+                                <a href="#">国内机票</a>
+                                <a href="#">国际机票</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">酒店</div>
+                            <div class="category-menu-links">
+                                <a href="#">国内酒店</a>
+                                <a href="#">国际酒店</a>
+                                <a href="#">民宿</a>
+                            </div>
+                        </div>
+                        <div class="category-menu-item">
+                            <div class="category-menu-title">旅游</div>
+                            <div class="category-menu-links">
+                                <a href="#">跟团游</a>
+                                <a href="#">自由行</a>
+                                <a href="#">门票</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 商品区域 -->
+    <div class="container">
+        <!-- 热门商品 -->
+        <div class="product-area">
+            <div class="section-title">
+                <h2>热门商品</h2>
+                <div class="section-more">
+                    <a href="#">更多</a>
+                    <a href="#">新品</a>
+                    <a href="#">热卖</a>
+                </div>
+            </div>
+            <div class="product-list" id="hot-products">
+                <!-- 商品卡片将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 折叠卡片 -->
+        <div class="collapse-section">
+            <div class="collapse-header" id="collapse-header-1">
+                <h3>女装专区</h3>
+                <div class="collapse-icon"></div>
+            </div>
+            <div class="collapse-content" id="collapse-content-1">
+                <div class="product-list" id="women-products">
+                    <!-- 女装商品将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="collapse-section">
+            <div class="collapse-header" id="collapse-header-2">
+                <h3>电子产品</h3>
+                <div class="collapse-icon"></div>
+            </div>
+            <div class="collapse-content" id="collapse-content-2">
+                <div class="product-list" id="electronics-products">
+                    <!-- 电子产品将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="collapse-section">
+            <div class="collapse-header" id="collapse-header-3">
+                <h3>家居用品</h3>
+                <div class="collapse-icon"></div>
+            </div>
+            <div class="collapse-content" id="collapse-content-3">
+                <div class="product-list" id="home-products">
+                    <!-- 家居用品将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- 结算页面 -->
+        <div class="checkout-page" id="checkout-page">
+            <div class="checkout-header">
+                <h2>确认订单</h2>
+            </div>
+            
+            <div class="checkout-steps">
+                <div class="checkout-step active">
+                    <div class="step-icon">1</div>
+                    <div class="step-title">确认收货地址</div>
+                </div>
+                <div class="checkout-step">
+                    <div class="step-icon">2</div>
+                    <div class="step-title">选择支付方式</div>
+                </div>
+                <div class="checkout-step">
+                    <div class="step-icon">3</div>
+                    <div class="step-title">提交订单</div>
+                </div>
+            </div>
+            
+            <!-- 收货地址 -->
+            <div class="address-section">
+                <div class="section-header">
+                    <h3>收货地址</h3>
+                </div>
+                <div class="address-list">
+                    <div class="address-card default selected" data-id="1">
+                        <div class="address-name">张三</div>
+                        <div class="address-info">北京市朝阳区建国路88号</div>
+                        <div class="address-phone">13800138000</div>
+                        <div class="address-actions">
+                            <span>编辑</span>
+                            <span>删除</span>
+                        </div>
+                    </div>
+                    <div class="address-card" data-id="2">
+                        <div class="address-name">李四</div>
+                        <div class="address-info">上海市浦东新区张江高科技园区</div>
+                        <div class="address-phone">13900139000</div>
+                        <div class="address-actions">
+                            <span>编辑</span>
+                            <span>删除</span>
+                        </div>
+                    </div>
+                    <div class="add-address" id="add-address-btn">
+                        <i>+</i>
+                        <span>添加新地址</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 订单商品 -->
+            <div class="order-products">
+                <div class="section-header">
+                    <h3>订单商品</h3>
+                </div>
+                <table class="product-table" id="order-table">
+                    <thead>
+                        <tr>
+                            <th>商品信息</th>
+                            <th>单价</th>
+                            <th>数量</th>
+                            <th>小计</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 订单商品将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 支付方式 -->
+            <div class="payment-section">
+                <div class="section-header">
+                    <h3>支付方式</h3>
+                </div>
+                <div class="payment-methods">
+                    <div class="payment-method selected" data-method="alipay">
+                        <img src="https://gw.alipayobjects.com/zos/rmsportal/XuVpGqBFxXplzvLjJBZB.svg" alt="支付宝">
+                    </div>
+                    <div class="payment-method" data-method="wechat">
+                        <img src="https://res.wx.qq.com/pay_public/v1/commons/img/wx_logo_new.png" alt="微信支付">
+                    </div>
+                    <div class="payment-method" data-method="card">
+                        <span>银行卡支付</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 备注信息 -->
+            <div class="remark-section">
+                <div class="section-header">
+                    <h3>备注信息</h3>
+                </div>
+                <textarea class="remark-input" placeholder="请输入备注信息（选填）"></textarea>
+            </div>
+            
+            <!-- 订单提交 -->
+            <div class="order-submit">
+                <div class="order-summary">
+                    <div class="summary-item">
+                        <span>商品总价</span>
+                        <span id="product-total">¥0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>运费</span>
+                        <span>¥0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>优惠</span>
+                        <span>-¥0.00</span>
+                    </div>
+                    <div class="summary-item summary-total">
+                        <span>应付总额</span>
+                        <span id="order-total">¥0.00</span>
+                    </div>
+                </div>
+                <button class="submit-btn" id="submit-order">提交订单</button>
+            </div>
+        </div>
+        
+        <!-- 订单成功页面 -->
+        <div class="order-success" id="order-success">
+            <div class="success-icon">✓</div>
+            <div class="success-title">订单提交成功！</div>
+            <div class="success-message">您的订单已成功提交，订单号：<span id="order-number">TM2025072100001</span></div>
+            <div class="success-actions">
+                <button class="success-btn" id="continue-shopping">继续购物</button>
+                <button class="success-btn primary" id="view-order">查看订单</button>
+            </div>
+        </div>
+        
+        <!-- 订单列表页面 -->
+        <div class="order-list-page" id="order-list-page">
+            <div class="checkout-header">
+                <h2>我的订单</h2>
+            </div>
+            
+            <div class="order-filters">
+                <div class="filter-tabs">
+                    <div class="filter-tab active" data-status="all">全部订单</div>
+                    <div class="filter-tab" data-status="pending">待付款</div>
+                    <div class="filter-tab" data-status="paid">待发货</div>
+                    <div class="filter-tab" data-status="shipped">待收货</div>
+                    <div class="filter-tab" data-status="completed">已完成</div>
+                </div>
+                <div class="filter-search">
+                    <input type="text" placeholder="搜索订单号">
+                    <button>搜索</button>
+                </div>
+            </div>
+            
+            <div class="order-list" id="order-list">
+                <!-- 订单列表将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- 购物车弹窗 -->
+    <div class="cart-modal" id="cart-modal">
+        <div class="cart-header">
+            <h3>我的购物车</h3>
+            <div class="close-cart" id="close-cart"></div>
+        </div>
+        <div class="cart-body">
+            <div class="cart-empty" id="cart-empty">
+                <i>🛒</i>
+                <span>购物车还是空的</span>
+                <span>快去选购商品吧！</span>
+            </div>
+            <div class="cart-list" id="cart-list">
+                <!-- 购物车商品将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                合计：<span id="cart-total">¥0.00</span>
+            </div>
+            <button class="checkout-btn" id="go-checkout">去结算</button>
+        </div>
+    </div>
+    
+    <!-- 添加地址弹窗 -->
+    <div class="address-modal" id="address-modal">
+        <div class="modal-header">
+            <h3>添加收货地址</h3>
+            <div class="close-cart" id="close-address-modal"></div>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="name">收货人</label>
+                <input type="text" id="name" placeholder="请输入收货人姓名">
+            </div>
+            <div class="form-group">
+                <label for="phone">手机号码</label>
+                <input type="text" id="phone" placeholder="请输入手机号码">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="province">省份</label>
+                    <select id="province">
+                        <option value="">请选择省份</option>
+                        <option value="beijing">北京市</option>
+                        <option value="shanghai">上海市</option>
+                        <option value="guangdong">广东省</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="city">城市</label>
+                    <select id="city">
+                        <option value="">请选择城市</option>
+                        <option value="beijing">北京市</option>
+                        <option value="shanghai">上海市</option>
+                        <option value="guangzhou">广州市</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="district">区/县</label>
+                    <select id="district">
+                        <option value="">请选择区/县</option>
+                        <option value="chaoyang">朝阳区</option>
+                        <option value="haidian">海淀区</option>
+                        <option value="pudong">浦东新区</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="address">详细地址</label>
+                <textarea id="address" placeholder="请输入详细地址"></textarea>
+            </div>
+            <div class="form-checkbox">
+                <input type="checkbox" id="default-address">
+                <label for="default-address">设为默认地址</label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn cancel" id="cancel-address">取消</button>
+            <button class="modal-btn confirm" id="save-address">保存</button>
+        </div>
+    </div>
+    
+    <!-- 遮罩层 -->
+    <div class="overlay" id="overlay"></div>
+    
+    <!-- 返回顶部按钮 -->
+    <div class="back-to-top" id="back-to-top">
+        <i>↑</i>
+    </div>
+    
+    <script>
+        // 商品数据
+        const products = [
+            {
+                id: 1,
+                name: '2025夏季新款女装连帽毛球大衣中长款加厚保暖外套',
+                price: 399.00,
+                image: 'https://p26-doubao-search-sign.byteimg.com/labis/b8a96aae912559e0862dc0a8889c5536~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=zIW8FsgVqXblx0cy0vFNBNZ6gyY%3D',
+                sales: 1258,
+                category: 'women'
+            },
+            {
+                id: 2,
+                name: '2025夏季新款女装印花连衣裙中长款气质显瘦雪纺衫',
+                price: 199.00,
+                image: 'https://p26-doubao-search-sign.byteimg.com/labis/9a14f897a65777aa7ab2c28b34126e69~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=hqHg8civqcN%2FhRlGLSK9HGUhdr4%3D',
+                sales: 865,
+                category: 'women'
+            },
+            {
+                id: 3,
+                name: '2025夏季新款女装时尚套装短袖T恤+短裤两件套',
+                price: 159.00,
+                image: 'https://p26-doubao-search-sign.byteimg.com/labis/cc27afd79f0d0af0d08fcfa66462febd~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=5x5mmCIYg2mPpCQbY7BIv6G5H3w%3D',
+                sales: 632,
+                category: 'women'
+            },
+            {
+                id: 4,
+                name: '2025夏季新款女装蕾丝连衣裙短袖娃娃领A字裙',
+                price: 179.00,
+                image: 'https://p11-doubao-search-sign.byteimg.com/labis/aa984c4e5b0665dbae7f458be61f1d53~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=W3au%2FwBEkh9MikmA%2BlV10ZzghV4%3D',
+                sales: 425,
+                category: 'women'
+            },
+            {
+                id: 5,
+                name: '儿童电子手表卡通冰雪奇缘防水防摔小学生手表',
+                price: 89.00,
+                image: 'https://p11-doubao-search-sign.byteimg.com/labis/ee94f4fc092c15f76e0b213bb5bf96a3~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=7BVGva9BhntpYv8rnYqFzpfrUco%3D',
+                sales: 1563,
+                category: 'electronics'
+            },
+            {
+                id: 6,
+                name: '专业录音笔高清降噪远距录音会议采访学生上课用',
+                price: 299.00,
+                image: 'https://p11-doubao-search-sign.byteimg.com/labis/9c40f1778d98a4eb2e6020d30ee44f6a~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=7NU0qC6ZdphebSOXkgPX1Mkm%2BsQ%3D',
+                sales: 789,
+                category: 'electronics'
+            },
+            {
+                id: 7,
+                name: '天猫精灵智能音箱AI语音助手蓝牙音箱家用音响',
+                price: 199.00,
+                image: 'https://p11-doubao-search-sign.byteimg.com/labis/3726dc5c2d9a8e277568c1d7ec0f6443~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=5%2Bgzn1aZxavh3GbRqWb79y6kgYE%3D',
+                sales: 1245,
+                category: 'electronics'
+            },
+            {
+                id: 8,
+                name: '电动剃须刀全身水洗男士刮胡刀充电式三刀头胡须刀',
+                price: 249.00,
+                image: 'https://p3-doubao-search-sign.byteimg.com/labis/88e7edf2690ef96b8bb30944f0edc6a2~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=tf1Ob1vT36U2O%2FZ9fMmVxGWnXCw%3D',
+                sales: 965,
+                category: 'electronics'
+            },
+            {
+                id: 9,
+                name: '创意仿真包子抱枕靠垫毛绒玩具可爱食物午睡枕生日礼物',
+                price: 49.00,
+                image: 'https://p3-doubao-search-sign.byteimg.com/labis/b523dbea532dc819ac896ad820b73900~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=UmuFrWfPFvY5VGGpfYhHTZnDRLA%3D',
+                sales: 1876,
+                category: 'home'
+            },
+            {
+                id: 10,
+                name: '多层抽屉式收纳柜塑料整理柜儿童玩具储物柜子',
+                price: 129.00,
+                image: 'https://p3-doubao-search-sign.byteimg.com/labis/07b074ffcc1deea1634dbc97fc542829~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=H5lPpmmPadK9tB%2FCJkK%2B6BEOKls%3D',
+                sales: 876,
+                category: 'home'
+            },
+            {
+                id: 11,
+                name: '天堂伞防晒遮阳伞黑胶晴雨伞两用女折叠太阳伞',
+                price: 79.00,
+                image: 'https://p3-doubao-search-sign.byteimg.com/labis/f7b99be0c304823e8b6b4a246951c097~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=n4zC%2BflCqJHffY%2Fp8nTOWAJ0vGc%3D',
+                sales: 1543,
+                category: 'home'
+            },
+            {
+                id: 12,
+                name: '舒适纯棉四件套床上用品被套床单枕套三件套',
+                price: 199.00,
+                image: 'https://p3-doubao-search-sign.byteimg.com/labis/3033f3317d53824986090c041092673d~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763096719&x-signature=W3c9T6zQlH%2B9b2a8vZ7wY6X5c4V%3D',
+                sales: 1024,
+                category: 'home'
+            }
+        ];
+        
+        // 购物车数据
+        let cart = [];
+        
+        // 订单数据
+        let orders = [];
+        
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化轮播图
+            initCarousel();
+            
+            // 初始化商品展示
+            initProducts();
+            
+            // 初始化折叠卡片
+            initCollapse();
+            
+            // 初始化购物车
+            initCart();
+            
+            // 初始化结算页面
+            initCheckout();
+            
+            // 初始化订单页面
+            initOrderList();
+            
+            // 初始化返回顶部按钮
+            initBackToTop();
+            
+            // 初始化地址弹窗
+            initAddressModal();
+            
+            // 初始化导航交互
+            initNavigation();
+        });
+        
+        // 初始化导航交互
+        function initNavigation() {
+            // 查看购物车
+            const viewCart = document.getElementById('view-cart');
+            if (viewCart) {
+                viewCart.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.getElementById('cart-icon').click();
+                });
+            }
+            
+            // 查看订单
+            const viewAllOrders = document.getElementById('view-all-orders');
+            const viewPendingOrders = document.getElementById('view-pending-orders');
+            const viewShippedOrders = document.getElementById('view-shipped-orders');
+            const viewCompletedOrders = document.getElementById('view-completed-orders');
+            
+            if (viewAllOrders) {
+                viewAllOrders.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showOrderList('all');
+                });
+            }
+            
+            if (viewPendingOrders) {
+                viewPendingOrders.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showOrderList('pending');
+                });
+            }
+            
+            if (viewShippedOrders) {
+                viewShippedOrders.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showOrderList('shipped');
+                });
+            }
+            
+            if (viewCompletedOrders) {
+                viewCompletedOrders.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showOrderList('completed');
+                });
+            }
+            
+            // 分类筛选
+            const categoryLinks = document.querySelectorAll('.category-menu-links a');
+            categoryLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const category = this.textContent;
+                    filterProductsByCategory(category);
+                    
+                    // 显示筛选提示
+                    showToast(`已筛选: ${category}`);
+                });
+            });
+            
+            // 主导航菜单筛选
+            const navMenuLinks = document.querySelectorAll('.nav-menu .dropdown-menu a');
+            navMenuLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const category = this.textContent;
+                    filterProductsByCategory(category);
+                    
+                    // 显示筛选提示
+                    showToast(`已筛选: ${category}`);
+                });
+            });
+        }
+        
+        // 显示订单列表
+        function showOrderList(status) {
+            document.getElementById('checkout-page').style.display = 'none';
+            document.getElementById('order-success').style.display = 'none';
+            const orderListPage = document.getElementById('order-list-page');
+            orderListPage.style.display = 'block';
+            
+            // 滚动到订单列表页面
+            orderListPage.scrollIntoView({ behavior: 'smooth' });
+            
+            // 更新订单列表
+            updateOrderList(status);
+            
+            // 更新订单筛选标签
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.status === status) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+        
+        // 按分类筛选商品
+        function filterProductsByCategory(category) {
+            // 获取所有商品区域
+            const productContainers = document.querySelectorAll('.product-list');
+            
+            // 隐藏所有商品
+            productContainers.forEach(container => {
+                container.style.display = 'none';
+            });
+            
+            // 创建临时容器显示筛选结果
+            let resultContainer = document.getElementById('filtered-products');
+            if (!resultContainer) {
+                resultContainer = document.createElement('div');
+                resultContainer.id = 'filtered-products';
+                resultContainer.className = 'product-area';
+                resultContainer.innerHTML = `
+                    <div class="section-title">
+                        <h2>筛选结果: ${category}</h2>
+                        <div class="section-more">
+                            <a href="#" id="clear-filter">清除筛选</a>
+                        </div>
+                    </div>
+                    <div class="product-list" id="filter-result"></div>
+                `;
+                
+                // 添加到页面
+                const banner = document.querySelector('.banner');
+                banner.parentNode.insertBefore(resultContainer, banner.nextSibling);
+                
+                // 添加清除筛选事件
+                document.getElementById('clear-filter').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    clearFilter();
+                });
+            } else {
+                // 更新标题
+                resultContainer.querySelector('h2').textContent = `筛选结果: ${category}`;
+                // 清空结果
+                document.getElementById('filter-result').innerHTML = '';
+            }
+            
+            // 显示结果容器
+            resultContainer.style.display = 'block';
+            
+            // 筛选商品
+            const filteredProducts = products.filter(product => {
+                // 简单的关键词匹配
+                const productName = product.name.toLowerCase();
+                const categoryName = category.toLowerCase();
+                return productName.includes(categoryName);
+            });
+            
+            // 渲染筛选结果
+            const filterResult = document.getElementById('filter-result');
+            renderProducts(filteredProducts, filterResult);
+            
+            // 滚动到筛选结果
+            resultContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 清除筛选
+        function clearFilter() {
+            const resultContainer = document.getElementById('filtered-products');
+            if (resultContainer) {
+                resultContainer.style.display = 'none';
+            }
+            
+            // 显示所有商品区域
+            const productContainers = document.querySelectorAll('.product-list');
+            productContainers.forEach(container => {
+                container.style.display = 'flex';
+            });
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // 显示提示
+            showToast('已清除筛选');
+        }
+        
+        // 显示提示消息
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            // 3秒后移除提示
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        // 初始化轮播图
+        function initCarousel() {
+            const carousel = document.getElementById('carousel');
+            const carouselInner = document.getElementById('carousel-inner');
+            const indicators = document.getElementById('carousel-indicators').children;
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const items = carouselInner.children;
+            let currentIndex = 0;
+            let interval;
+            
+            // 设置轮播图宽度
+            for (let i = 0; i < items.length; i++) {
+                items[i].style.width = carousel.offsetWidth + 'px';
+            }
+            
+            // 自动轮播
+            function startAutoPlay() {
+                interval = setInterval(() => {
+                    nextSlide();
+                }, 5000);
+            }
+            
+            // 停止自动轮播
+            function stopAutoPlay() {
+                clearInterval(interval);
+            }
+            
+            // 切换到下一张
+            function nextSlide() {
+                currentIndex = (currentIndex + 1) % items.length;
+                updateCarousel();
+            }
+            
+            // 切换到上一张
+            function prevSlide() {
+                currentIndex = (currentIndex - 1 + items.length) % items.length;
+                updateCarousel();
+            }
+            
+            // 更新轮播图状态
+            function updateCarousel() {
+                carouselInner.style.transform = `translateX(-${currentIndex * carousel.offsetWidth}px)`;
+                
+                // 更新指示器
+                for (let i = 0; i < indicators.length; i++) {
+                    indicators[i].classList.remove('active');
+                }
+                indicators[currentIndex].classList.add('active');
+            }
+            
+            // 点击指示器切换
+            for (let i = 0; i < indicators.length; i++) {
+                indicators[i].addEventListener('click', () => {
+                    currentIndex = i;
+                    updateCarousel();
+                });
+            }
+            
+            // 点击上一张/下一张按钮
+            prevBtn.addEventListener('click', prevSlide);
+            nextBtn.addEventListener('click', nextSlide);
+            
+            // 鼠标悬停时停止自动轮播，离开时继续
+            carousel.addEventListener('mouseenter', stopAutoPlay);
+            carousel.addEventListener('mouseleave', startAutoPlay);
+            
+            // 开始自动轮播
+            startAutoPlay();
+            
+            // 窗口大小改变时重新设置轮播图宽度
+            window.addEventListener('resize', () => {
+                for (let i = 0; i < items.length; i++) {
+                    items[i].style.width = carousel.offsetWidth + 'px';
+                }
+                updateCarousel();
+            });
+        }
+        
+        // 初始化商品展示
+        function initProducts() {
+            const hotProductsContainer = document.getElementById('hot-products');
+            const womenProductsContainer = document.getElementById('women-products');
+            const electronicsProductsContainer = document.getElementById('electronics-products');
+            const homeProductsContainer = document.getElementById('home-products');
+            
+            // 渲染热门商品（随机选择4个商品）
+            const hotProducts = [...products].sort(() => 0.5 - Math.random()).slice(0, 4);
+            renderProducts(hotProducts, hotProductsContainer);
+            
+            // 渲染女装商品
+            const womenProducts = products.filter(product => product.category === 'women');
+            renderProducts(womenProducts, womenProductsContainer);
+            
+            // 渲染电子产品
+            const electronicsProducts = products.filter(product => product.category === 'electronics');
+            renderProducts(electronicsProducts, electronicsProductsContainer);
+            
+            // 渲染家居用品
+            const homeProducts = products.filter(product => product.category === 'home');
+            renderProducts(homeProducts, homeProductsContainer);
+        }
+        
+        // 渲染商品列表
+        function renderProducts(products, container) {
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <div class="product-image">
+                        <img src="${product.image}" alt="${product.name}">
+                    </div>
+                    <div class="favorite-btn" data-id="${product.id}">
+                        <i>♡</i>
+                    </div>
+                    <div class="product-title">${product.name}</div>
+                    <div class="product-price">¥${product.price.toFixed(2)}</div>
+                    <div class="product-sales">
+                        <span><i>👥</i>${product.sales}人已买</span>
+                        <span><i>⭐</i>4.8</span>
+                    </div>
+                `;
+                
+                // 添加到购物车事件
+                productCard.addEventListener('click', function(e) {
+                    // 如果点击的是收藏按钮，则不执行添加到购物车
+                    if (e.target.closest('.favorite-btn')) {
+                        const favoriteBtn = e.target.closest('.favorite-btn');
+                        favoriteBtn.classList.toggle('active');
+                        const icon = favoriteBtn.querySelector('i');
+                        icon.textContent = favoriteBtn.classList.contains('active') ? '❤' : '♡';
+                        return;
+                    }
+                    
+                    // 添加到购物车
+                    addToCart(product);
+                });
+                
+                container.appendChild(productCard);
+            });
+        }
+        
+        // 初始化折叠卡片
+        function initCollapse() {
+            const collapseHeaders = document.querySelectorAll('.collapse-header');
+            
+            collapseHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    const content = this.nextElementSibling;
+                    this.classList.toggle('active');
+                    content.classList.toggle('show');
+                });
+            });
+            
+            // 默认展开第一个折叠卡片
+            document.getElementById('collapse-header-1').click();
+        }
+        
+        // 初始化购物车
+        function initCart() {
+            const cartIcon = document.getElementById('cart-icon');
+            const cartModal = document.getElementById('cart-modal');
+            const closeCart = document.getElementById('close-cart');
+            const overlay = document.getElementById('overlay');
+            const cartEmpty = document.getElementById('cart-empty');
+            const cartList = document.getElementById('cart-list');
+            const cartCount = document.getElementById('cart-count');
+            const cartTotal = document.getElementById('cart-total');
+            const goCheckout = document.getElementById('go-checkout');
+            
+            // 打开购物车
+            cartIcon.addEventListener('click', function() {
+                cartModal.classList.add('active');
+                overlay.classList.add('active');
+                renderCart();
+            });
+            
+            // 关闭购物车
+            closeCart.addEventListener('click', function() {
+                cartModal.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+            
+            // 点击遮罩层关闭购物车
+            overlay.addEventListener('click', function() {
+                cartModal.classList.remove('active');
+                overlay.classList.remove('active');
+                document.getElementById('address-modal').classList.remove('active');
+            });
+            
+            // 去结算
+            goCheckout.addEventListener('click', function() {
+                if (cart.length === 0) return;
+                
+                cartModal.classList.remove('active');
+                overlay.classList.remove('active');
+                
+                // 显示结算页面
+                document.getElementById('checkout-page').style.display = 'block';
+                document.getElementById('order-success').style.display = 'none';
+                document.getElementById('order-list-page').style.display = 'none';
+                
+                // 滚动到结算页面
+                document.getElementById('checkout-page').scrollIntoView({ behavior: 'smooth' });
+                
+                // 更新结算页面
+                updateCheckoutPage();
+            });
+            
+            // 更新购物车
+            function renderCart() {
+                // 更新购物车数量
+                cartCount.textContent = cart.length;
+                
+                // 更新购物车列表
+                if (cart.length === 0) {
+                    cartEmpty.style.display = 'flex';
+                    cartList.style.display = 'none';
+                    cartTotal.textContent = '¥0.00';
+                    goCheckout.disabled = true;
+                    goCheckout.style.backgroundColor = '#ccc';
+                    return;
+                }
+                
+                cartEmpty.style.display = 'none';
+                cartList.style.display = 'block';
+                goCheckout.disabled = false;
+                goCheckout.style.backgroundColor = '#ff4400';
+                
+                // 清空购物车列表
+                cartList.innerHTML = '';
+                
+                // 渲染购物车商品
+                cart.forEach(item => {
+                    const cartItem = document.createElement('div');
+                    cartItem.className = 'cart-item';
+                    cartItem.innerHTML = `
+                        <div class="cart-item-image">
+                            <img src="${item.image}" alt="${item.name}">
+                        </div>
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-price">¥${item.price.toFixed(2)}</div>
+                            <div class="cart-item-quantity">
+                                <div class="quantity-btn decrease" data-id="${item.id}">-</div>
+                                <input type="number" class="quantity-input" value="${item.quantity}" min="1" data-id="${item.id}">
+                                <div class="quantity-btn increase" data-id="${item.id}">+</div>
+                                <div class="cart-item-remove" data-id="${item.id}">删除</div>
+                            </div>
+                        </div>
+                    `;
+                    cartList.appendChild(cartItem);
+                });
+                
+                // 更新购物车总价
+                const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                cartTotal.textContent = `¥${total.toFixed(2)}`;
+                
+                // 添加事件监听
+                addCartItemEvents();
+            }
+            
+            // 添加购物车商品事件
+            function addCartItemEvents() {
+                // 减少数量
+                document.querySelectorAll('.decrease').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.dataset.id);
+                        const item = cart.find(item => item.id === id);
+                        if (item.quantity > 1) {
+                            item.quantity--;
+                            renderCart();
+                        }
+                    });
+                });
+                
+                // 增加数量
+                document.querySelectorAll('.increase').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.dataset.id);
+                        const item = cart.find(item => item.id === id);
+                        item.quantity++;
+                        renderCart();
+                    });
+                });
+                
+                // 输入数量
+                document.querySelectorAll('.quantity-input').forEach(input => {
+                    input.addEventListener('change', function() {
+                        const id = parseInt(this.dataset.id);
+                        const item = cart.find(item => item.id === id);
+                        let quantity = parseInt(this.value);
+                        
+                        if (isNaN(quantity) || quantity < 1) {
+                            quantity = 1;
+                            this.value = 1;
+                        }
+                        
+                        item.quantity = quantity;
+                        renderCart();
+                    });
+                });
+                
+                // 删除商品
+                document.querySelectorAll('.cart-item-remove').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.dataset.id);
+                        cart = cart.filter(item => item.id !== id);
+                        renderCart();
+                    });
+                });
+            }
+        }
+        
+        // 添加商品到购物车
+        function addToCart(product) {
+            const existingItem = cart.find(item => item.id === product.id);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    ...product,
+                    quantity: 1
+                });
+            }
+            
+            // 更新购物车数量
+            document.getElementById('cart-count').textContent = cart.length;
+            
+            // 显示添加成功提示
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = '已添加到购物车';
+            toast.style.position = 'fixed';
+            toast.style.bottom = '20px';
+            toast.style.left = '50%';
+            toast.style.transform = 'translateX(-50%)';
+            toast.style.backgroundColor = 'rgba(0, 0, 0, 0.7)';
+            toast.style.color = '#fff';
+            toast.style.padding = '10px 20px';
+            toast.style.borderRadius = '5px';
+            toast.style.zIndex = '9999';
+            document.body.appendChild(toast);
+            
+            // 3秒后移除提示
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        // 初始化结算页面
+        function initCheckout() {
+            const checkoutPage = document.getElementById('checkout-page');
+            const orderTable = document.getElementById('order-table').querySelector('tbody');
+            const productTotal = document.getElementById('product-total');
+            const orderTotal = document.getElementById('order-total');
+            const submitOrder = document.getElementById('submit-order');
+            const orderSuccess = document.getElementById('order-success');
+            const orderNumber = document.getElementById('order-number');
+            const continueShopping = document.getElementById('continue-shopping');
+            const viewOrder = document.getElementById('view-order');
+            
+            // 更新结算页面
+            function updateCheckoutPage() {
+                // 清空订单表格
+                orderTable.innerHTML = '';
+                
+                // 渲染订单商品
+                cart.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <div class="product-info">
+                                <img src="${item.image}" alt="${item.name}">
+                                <div class="product-name">${item.name}</div>
+                            </div>
+                        </td>
+                        <td class="product-price">¥${item.price.toFixed(2)}</td>
+                        <td class="product-quantity">${item.quantity}</td>
+                        <td class="product-total">¥${(item.price * item.quantity).toFixed(2)}</td>
+                    `;
+                    orderTable.appendChild(row);
+                });
+                
+                // 更新总价
+                const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                productTotal.textContent = `¥${total.toFixed(2)}`;
+                orderTotal.textContent = `¥${total.toFixed(2)}`;
+            }
+            
+            // 选择收货地址
+            document.querySelectorAll('.address-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('.address-card').forEach(c => {
+                        c.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                });
+            });
+            
+            // 选择支付方式
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('click', function() {
+                    document.querySelectorAll('.payment-method').forEach(m => {
+                        m.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                });
+            });
+            
+            // 提交订单
+            submitOrder.addEventListener('click', function() {
+                // 创建新订单
+                const newOrder = {
+                    id: 'TM' + new Date().getTime(),
+                    date: new Date().toLocaleString(),
+                    status: 'pending',
+                    products: [...cart],
+                    total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+                    address: document.querySelector('.address-card.selected').dataset.id
+                };
+                
+                // 添加到订单列表
+                orders.push(newOrder);
+                
+                // 清空购物车
+                cart = [];
+                document.getElementById('cart-count').textContent = '0';
+                
+                // 显示订单成功页面
+                checkoutPage.style.display = 'none';
+                orderSuccess.style.display = 'block';
+                orderNumber.textContent = newOrder.id;
+                
+                // 滚动到订单成功页面
+                orderSuccess.scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // 继续购物
+            continueShopping.addEventListener('click', function() {
+                orderSuccess.style.display = 'none';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            
+            // 查看订单
+            viewOrder.addEventListener('click', function() {
+                orderSuccess.style.display = 'none';
+                document.getElementById('order-list-page').style.display = 'block';
+                
+                // 滚动到订单列表页面
+                document.getElementById('order-list-page').scrollIntoView({ behavior: 'smooth' });
+                
+                // 更新订单列表
+                updateOrderList();
+            });
+        }
+        
+        // 初始化订单列表页面
+        function initOrderList() {
+            const orderListPage = document.getElementById('order-list-page');
+            const orderList = document.getElementById('order-list');
+            const filterTabs = document.querySelectorAll('.filter-tab');
+            
+            // 更新订单列表
+            window.updateOrderList = function(status = 'all') {
+                // 清空订单列表
+                orderList.innerHTML = '';
+                
+                // 筛选订单
+                let filteredOrders = orders;
+                if (status !== 'all') {
+                    filteredOrders = orders.filter(order => order.status === status);
+                }
+                
+                // 如果没有订单，显示空状态
+                if (filteredOrders.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'order-empty';
+                    empty.textContent = '暂无订单';
+                    orderList.appendChild(empty);
+                    return;
+                }
+                
+                // 渲染订单列表
+                filteredOrders.forEach(order => {
+                    const orderItem = document.createElement('div');
+                    orderItem.className = 'order-item';
+                    
+                    // 订单状态文本
+                    let statusText = '';
+                    let statusColor = '';
+                    let actions = '';
+                    
+                    switch (order.status) {
+                        case 'pending':
+                            statusText = '待付款';
+                            statusColor = '#ff4400';
+                            actions = `
+                                <button class="order-action pay" data-id="${order.id}">立即付款</button>
+                                <button class="order-action cancel" data-id="${order.id}">取消订单</button>
+                            `;
+                            break;
+                        case 'paid':
+                            statusText = '待发货';
+                            statusColor = '#ff8800';
+                            actions = `<button class="order-action cancel" data-id="${order.id}">取消订单</button>`;
+                            break;
+                        case 'shipped':
+                            statusText = '待收货';
+                            statusColor = '#0088ff';
+                            actions = `<button class="order-action confirm" data-id="${order.id}">确认收货</button>`;
+                            break;
+                        case 'completed':
+                            statusText = '已完成';
+                            statusColor = '#00aa00';
+                            actions = `<button class="order-action delete" data-id="${order.id}">删除订单</button>`;
+                            break;
+                    }
+                    
+                    orderItem.innerHTML = `
+                        <div class="order-header">
+                            <div class="order-id">订单编号：${order.id}</div>
+                            <div class="order-date">${order.date}</div>
+                            <div class="order-status" style="color: ${statusColor}">${statusText}</div>
+                        </div>
+                        <div class="order-body">
+                            ${order.products.map(product => `
+                                <div class="order-product">
+                                    <div class="order-product-image">
+                                        <img src="${product.image}" alt="${product.name}">
+                                    </div>
+                                    <div class="order-product-info">
+                                        <div class="order-product-name">${product.name}</div>
+                                        <div class="order-product-price">¥${product.price.toFixed(2)}</div>
+                                    </div>
+                                    <div class="order-product-quantity">x${product.quantity}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-total">实付款：¥${order.total.toFixed(2)}</div>
+                            <div class="order-actions">
+                                ${actions}
+                            </div>
+                        </div>
+                    `;
+                    
+                    orderList.appendChild(orderItem);
+                });
+                
+                // 添加订单操作事件
+                addOrderActions();
+            };
+            
+            // 添加订单操作事件
+            function addOrderActions() {
+                // 立即付款
+                document.querySelectorAll('.order-action.pay').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.dataset.id;
+                        const order = orders.find(order => order.id === id);
+                        order.status = 'paid';
+                        updateOrderList(document.querySelector('.filter-tab.active').dataset.status);
+                    });
+                });
+                
+                // 取消订单
+                document.querySelectorAll('.order-action.cancel').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.dataset.id;
+                        orders = orders.filter(order => order.id !== id);
+                        updateOrderList(document.querySelector('.filter-tab.active').dataset.status);
+                    });
+                });
+                
+                // 确认收货
+                document.querySelectorAll('.order-action.confirm').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.dataset.id;
+                        const order = orders.find(order => order.id === id);
+                        order.status = 'completed';
+                        updateOrderList(document.querySelector('.filter-tab.active').dataset.status);
+                    });
+                });
+                
+                // 删除订单
+                document.querySelectorAll('.order-action.delete').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.dataset.id;
+                        orders = orders.filter(order => order.id !== id);
+                        updateOrderList(document.querySelector('.filter-tab.active').dataset.status);
+                    });
+                });
+            }
+            
+            // 订单筛选
+            filterTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    filterTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    updateOrderList(this.dataset.status);
+                });
+            });
+        }
+        
+        // 初始化返回顶部按钮
+        function initBackToTop() {
+            const backToTop = document.getElementById('back-to-top');
+            
+            // 滚动时显示/隐藏返回顶部按钮
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    backToTop.classList.add('show');
+                } else {
+                    backToTop.classList.remove('show');
+                }
+            });
+            
+            // 点击返回顶部
+            backToTop.addEventListener('click', function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+        
+        // 初始化地址弹窗
+        function initAddressModal() {
+            const addAddressBtn = document.getElementById('add-address-btn');
+            const addressModal = document.getElementById('address-modal');
+            const closeAddressModal = document.getElementById('close-address-modal');
+            const cancelAddress = document.getElementById('cancel-address');
+            const saveAddress = document.getElementById('save-address');
+            const overlay = document.getElementById('overlay');
+            
+            // 打开地址弹窗
+            addAddressBtn.addEventListener('click', function() {
+                addressModal.classList.add('active');
+                overlay.classList.add('active');
+            });
+            
+            // 关闭地址弹窗
+            closeAddressModal.addEventListener('click', function() {
+                addressModal.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+            
+            // 取消添加地址
+            cancelAddress.addEventListener('click', function() {
+                addressModal.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+            
+            // 保存地址
+            saveAddress.addEventListener('click', function() {
+                const name = document.getElementById('name').value;
+                const phone = document.getElementById('phone').value;
+                const province = document.getElementById('province').value;
+                const city = document.getElementById('city').value;
+                const district = document.getElementById('district').value;
+                const address = document.getElementById('address').value;
+                const isDefault = document.getElementById('default-address').checked;
+                
+                // 简单验证
+                if (!name || !phone || !province || !city || !district || !address) {
+                    alert('请填写完整信息');
+                    return;
+                }
+                
+                // 创建新地址
+                const newAddress = document.createElement('div');
+                newAddress.className = 'address-card' + (isDefault ? ' default' : '');
+                newAddress.dataset.id = Date.now();
+                
+                newAddress.innerHTML = `
+                    <div class="address-name">${name}</div>
+                    <div class="address-info">${province}${city}${district}${address}</div>
+                    <div class="address-phone">${phone}</div>
+                    <div class="address-actions">
+                        <span>编辑</span>
+                        <span>删除</span>
+                    </div>
+                `;
+                
+                // 添加到地址列表
+                const addressList = document.querySelector('.address-list');
+                addressList.insertBefore(newAddress, addAddressBtn);
+                
+                // 如果是默认地址，取消其他地址的默认状态
+                if (isDefault) {
+                    document.querySelectorAll('.address-card.default').forEach(card => {
+                        if (card !== newAddress) {
+                            card.classList.remove('default');
+                        }
+                    });
+                }
+                
+                // 添加地址点击事件
+                newAddress.addEventListener('click', function() {
+                    document.querySelectorAll('.address-card').forEach(c => {
+                        c.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                });
+                
+                // 关闭弹窗
+                addressModal.classList.remove('active');
+                overlay.classList.remove('active');
+                
+                // 清空表单
+                document.getElementById('name').value = '';
+                document.getElementById('phone').value = '';
+                document.getElementById('province').value = '';
+                document.getElementById('city').value = '';
+                document.getElementById('district').value = '';
+                document.getElementById('address').value = '';
+                document.getElementById('default-address').checked = false;
+            });
+        }
+    </script>
+</body>
+</html>
